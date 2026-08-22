@@ -1,19 +1,19 @@
 const express = require("express");
 const cors = require("cors");
 const app = express();
-const { Pool } = require("pg"); // PostgreSQL
-require("dotenv").config(); // Invoca el archivo.env
+const pool = require("./config/BD"); // PostgreSQL
+const jwtLoggin = require('./middlewares/jwt_middleware');
+const register = require('./controllers/auth_controller');
+ // Invoca el archivo.env
 
 const authRoutes = require('./routes/auth_users');
 
-const pool = new Pool({
-    database: process.env.DB_nombre,
-    user: process.env.DB_usuario,
-    password: process.env.DB_contrasena,
-    port: process.env.DB_puerto,
-    host: process.env.DB_host
-});
+authRoutes.post("/register", register);
+authRoutes.post("/login", jwtLoggin);
 
+//poner un middleware!!
+
+//no en la que cae el usuario
 app.use(cors()); // Cors
 app.use(express.json());
 
@@ -24,7 +24,7 @@ app.get("/task", (req, res) => {
     pool.query(
         `SELECT Task.id, Task.title, Task.completed, users.name as Nombres,
          users.email as Emails FROM Task
-         LEFT join users on users.id = Task.user_id`)
+         LEFT join users on users.id = Task.user_id`) // join explicito
         .then((Q) => {
             res.send(Q.rows)
             console.log(Q.rows)
@@ -45,7 +45,7 @@ app.post("/task", async (req, res) => {
     if (!title && !completed) {
         return res.status(402).json({ message: "Ingrese Title Valido" })
     }
-
+//Aqui se crea tareas de task que estan conectadas con users, debido a user_id
     const resultado = await pool.query(
         "INSERT INTO task (title, completed, user_id) VALUES($1, $2, $3) RETURNING *",
         [title, completed , usuarioId || null]
@@ -100,4 +100,4 @@ app.delete("/task/:id", async (req, res) => {
 
 app.use('/auth', authRoutes);
 
-module.exports.aplicacion = app;
+module.exports = app;

@@ -1,4 +1,4 @@
-const app = require("./src/index").aplicacion;
+const app = require("./src/index");
 const port = 5000;
 
 app.listen(port, () => {

@@ -1,4 +1,4 @@
-const register = require('../controllers/auth_controller');
+const register = require("../controllers/auth_controller");
 const express = require('express');
 const bcrypt = require('bcrypt');
 
