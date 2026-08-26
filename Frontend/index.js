@@ -19,7 +19,7 @@ const get = async () => {
         const response = await fetch("http://localhost:5000/task");
 
         if (!response.ok) {
-            throw new Error(`Error del servidor: ${response.status}`);
+            throw new Error(`Error del servidor: ${response.statusText}`);
         }
 
         const res = await response.json();
@@ -35,7 +35,7 @@ const get = async () => {
 
     } catch (e) {
         console.log(e);
-        divGet.innerHTML = "hubo un error" + e + " hola";
+        divGet.innerHTML = "hubo un error" + e ;
     }
 }
 
