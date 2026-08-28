@@ -37,14 +37,15 @@ app.get("/task", async (req, res) => {
 app.post("/task", async (req, res) => {
 
     const { title, completed } = req.body;
-    const { organization_id, id } = req.user;
+    const { id } = req.user;
+    const orgId = req.user.organization_id;
 
     try {
-        const addTask = await post(title, completed, id, organization_id)
+        const addTask = await post(title, completed, id, orgId)
         res.status(201).send(addTask);
     } catch (e) {
         console.error('error: ', e)
-        res.status(400).send({ message: 'Datos enviados incorrectos' })
+        res.status(e.status).send(e.message);
 
     }
 
@@ -76,7 +77,7 @@ app.delete("/task/:id", async (req, res) => {
         res.status(201).send(deleteTask);
     } catch (e) {
         console.error('error: ', e)
-        res.status(400).send({ message: 'Datos enviados incorrectos' })
+        res.status(e.status).send(e.message);
     }
 
 });
