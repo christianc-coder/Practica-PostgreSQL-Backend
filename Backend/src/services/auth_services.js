@@ -3,21 +3,58 @@ const JWT = require("jsonwebtoken");
 const pool = require("../config/BD");
 require('dotenv').config
 
-const registerService = async (name, email, password, organization_id) => {
+const registerService = async (name, email, password, organization_name) => {
 
-    if (!name && !email && !password, !organization_id) {
+    if (!name && !email && !password, !organization_name) {
         throw new Error("Todos los campos son obligatorios");
     }
     const passwordCrypt = await bcrypt.hash(password, 10);
 
-    const resultado = await pool.query(`
+    const client = await pool.connect();
+    try {
+
+        await client.query("BEGIN");
+
+        const NewOrgId = await client.query(`
+        INSERT INTO organizations (organization_name) VALUES($1) RETURNING id`,
+            [organization_name]
+        );
+        console.log("idOrg:", NewOrgId.rows[0])
+        const orgId = NewOrgId.rows[0];
+
+        //crea nuevo usuario 
+        const resultado = await client.query(`
         INSERT INTO users (name, email, password, organization_id)
         VALUES($1, $2, $3, $4) RETURNING id, name, email, organization_id
         `,
-        [name, email, passwordCrypt, organization_id]
-    );
+            [name, email, passwordCrypt, orgId]
+        );
 
-    return resultado;
+        console.log( "id user:" , resultado.rows[0].id)
+        const userId = resultado.rows[0].id
+        const usuarioAdmin =  await client.query(
+            `UPDATE users SET role = 'admin' WHERE id = $1 RETURNING *` ,
+            [userId]
+        );
+
+        const nameUser = usuarioAdmin.rows[0].name
+
+        await client.query("COMMIT");
+
+        console.log()
+
+        return(`Usuario ${nameUser} registrado exitosamente!`)
+
+    } catch (e) {
+
+        await client.query("ROLLBACK");
+        console.error("error en post: ", e)
+
+    } finally {
+
+        client.release();
+    }
+  
 }
 
 const jwtLoggin = async (email, password) => {
@@ -54,11 +91,11 @@ const jwtLoggin = async (email, password) => {
     );
 
     return ({
-        id:`saludos ${user.name} con id: ${user.id}`,
+        id: `saludos ${user.name} con id: ${user.id}`,
         token: token
     });
 
-    
+
 };
 
 
