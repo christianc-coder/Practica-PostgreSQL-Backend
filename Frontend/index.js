@@ -19,7 +19,7 @@ const get = async () => {
         const response = await fetch("http://localhost:5000/task");
 
         if (!response.ok) {
-            throw new Error(`Error del servidor: ${response.statusText}`);
+            throw new Error(await getErrorMessage(response));
         }
 
         const res = await response.json();
@@ -35,7 +35,7 @@ const get = async () => {
 
     } catch (e) {
         console.log(e);
-        divGet.innerHTML = "hubo un error" + e ;
+        divGet.innerHTML = "hubo un error: " + (e instanceof Error ? e.message : e);
     }
 }
 
@@ -60,7 +60,7 @@ const post = async () => {
         texto.value = "";
 
         if (!response.ok) {
-            throw new Error(`Error del servidor: ${response.status}`);
+            throw new Error(await getErrorMessage(response));
         }
 
         const res = await response.json();
@@ -78,7 +78,7 @@ const post = async () => {
 
     } catch (e) {
         console.log(e);
-        divPost.innerHTML = "hubo un error" + e + " hola";
+        divPost.innerHTML = "hubo un error: " + (e instanceof Error ? e.message : e);
     }
 }
 
@@ -103,8 +103,8 @@ const patch = async () => {
             })
         });
 
-        if (!response) {
-            throw new Error(`Error en el Servidor ${response.status}`);
+        if (!response.ok) {
+            throw new Error(await getErrorMessage(response));
         }
 
         const res = await response.json();
@@ -116,7 +116,7 @@ const patch = async () => {
 
     } catch (e) {
         console.log(e);
-        divPatch = `Error: ${e}`
+        divPatch.innerHTML = `Error: ${e instanceof Error ? e.message : e}`;
     }
 }
 

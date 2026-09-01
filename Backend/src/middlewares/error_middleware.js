@@ -1,11 +1,14 @@
 const errorMiddleware = (err, req, res, next) => {
     if (err.issues) {
-        console.error("zod error: ", err.issues.map((is) => (is.message)).join(" y "));
-        return res.status(400).send(err.issues.map((is) => (is.message)).join(" y "));
+        const message = err.issues.map((is) => is.message).join(" y ");
+        console.error("zod error: ", message);
+        return res.status(400).json({ message });
     }
-    console.error("error general: ", err);
-    return res.status(err.status || 500).send(err.message || "Falla del lado del servidor");
 
+    console.log("====== Error y Ubicacion ======== ")
+    console.error("error general: ", err.stack);
+    console.log("=================================")
+    return res.status(err.status || 500).json({ message: err.message || "Falla del lado del servidor" });
 }
 
 module.exports = errorMiddleware;

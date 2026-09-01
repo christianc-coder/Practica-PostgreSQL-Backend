@@ -8,6 +8,11 @@ const get = async (organization_id) => {
             `,
         [organization_id]
     ) // join explicito
+
+    if (resultado.rows.length === 0) {
+        throw new AppError("No hay tareas existentes", 204);
+    }
+
     return resultado.rows;
 }
 
@@ -19,6 +24,7 @@ const post = async (title, completed, id, orgId) => {
 
     }
 
+    //Obtiene el numero de cantidad de tareas maximas de la tabla plans 
     const taskMax = await pool.query(
         `SELECT plans.max_tasks as maximaTask FROM organizations JOIN plans ON organizations.plan_id = plans.id 
          WHERE organizations.id = $1`,
@@ -28,6 +34,8 @@ const post = async (title, completed, id, orgId) => {
     console.log("Tareas maximas: ", taskMax.rows[0].maximatask);
     const { maximatask } = taskMax.rows[0];
 
+    //Obtiene el numero de tareas actuales que uso la organizacion
+    //Obtiene la cantidad de Id de tareas segun la organizacion
     const countTask = await pool.query(
         `SELECT COUNT(id) AS count FROM task WHERE organization_id = $1`,
         [orgId]
@@ -39,6 +47,7 @@ const post = async (title, completed, id, orgId) => {
     if (totalTask >= maximatask) {
         throw new AppError("Usted alcanzo elimite de tareas del plan gratuito", 402)
     }
+
     //Aqui se crea tareas de task que estan conectadas con users, debido a user_id
     const client = await pool.connect();
 
@@ -132,10 +141,51 @@ const Delete = async (idTask, orgId, role, id) => {
     return resultado.rows;
 
 }
+
+const invitarUsuario = async (nameUser, organizacionAdmin) => {
+
+    const users = await pool.query(`
+    SELECT * FROM users WHERE name = $1`,
+        [nameUser]
+    );
+
+    if (users.rows[0].length === 0) {
+        throw new AppError("Usuario no encontrado", 404)
+    }
+
+    const { id } = users.rows[0];
+
+    console.log(users.rows[0]);
+    console.log("id: ", id);
+
+    const actualizacion = await pool.query(`
+    UPDATE users SET organization_id = $1 WHERE id = $2 RETURNING id, organization_id`,
+            [organizacionAdmin, id]); 
+
+    return actualizacion.rows[0];
+
+}
+
+
+const infoMe = async (idUser) => {
+
+    const users = await pool.query(`
+    SELECT u.name as Nombre , u.email as Email, u.organization_id, o.organization_name as Nombre_de_organizacion, o.task_used AS Tareas_usadas, p.max_tasks as Limite_maximo, p.name as plan FROM users  as u JOIN organizations as o on u.organization_id = o.id 
+    JOIN plans as p ON o.plan_id = p.id WHERE u.id = $1`,
+        [idUser]
+    );
+
+    console.log(users.rows[0])
+    const res = users.rows[0];
+    return res;
+    
+}
 module.exports = {
     get,
     post,
     patch,
-    Delete
+    Delete,
+    invitarUsuario,
+    infoMe
 
 }

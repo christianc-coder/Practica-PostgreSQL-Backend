@@ -2,10 +2,11 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const { verifyJWT } = require('./middlewares/jwt_middleware');
-const { get, post, patch, Delete } = require("./query_task/query_task");
-const { postSchema } = require("./schemas/shemas");
-const errorMiddleware = require("./middlewares/error_middleware")
-const asyncHandler = require("./utils/asyncHandler")
+const { get, post, patch, Delete, invitarUsuario, infoMe } = require("./query_task/query_task");
+const { postSchema } = require("../schemas/shemas");
+const adminMiddleware = require("./middlewares/admin_middleware");
+const errorMiddleware = require("./middlewares/error_middleware");
+const asyncHandler = require("./utils/asyncHandler");
 const authRoutes = require('./routes/auth_users');
 app.use(express.json());
 app.use(cors()); // Cors
@@ -54,8 +55,22 @@ app.delete("/task/:id", asyncHandler(async (req, res) => {
 
 }));
 
+app.post("/organizations/invite", adminMiddleware, asyncHandler( async (req, res) => {
+    const nameUser = req.body.name;
+    const organizacionAdmin = req.user.organization_id;
+    const val = 
+    console.log(nameUser, organizacionAdmin);
+
+    const resultado = await invitarUsuario(nameUser, organizacionAdmin);
+    res.send(201).json({ message: resultado })
+}));
+
+app.get("/me", asyncHandler( async (req, res)  => {
+    const resultado = await infoMe(req.user.id)
+    res.status(201).json(resultado);
+
+}));
+
 app.use(errorMiddleware);
-
-
 
 module.exports = app;

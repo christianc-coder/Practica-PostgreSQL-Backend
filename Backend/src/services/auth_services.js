@@ -19,8 +19,8 @@ const registerService = async (name, email, password, organization_name) => {
         INSERT INTO organizations (organization_name) VALUES($1) RETURNING id`,
             [organization_name]
         );
-        console.log("idOrg:", NewOrgId.rows[0])
-        const orgId = NewOrgId.rows[0];
+        console.log("id de la organizacion: ", NewOrgId.rows[0])
+        const orgId = NewOrgId.rows[0].id;
 
         //crea nuevo usuario 
         const resultado = await client.query(`
@@ -64,10 +64,11 @@ const jwtLoggin = async (email, password) => {
     SELECT * From users where email = $1`,
         [email]
     );
+    //esos datos sirven para para que jwt los use y los guarde en el token
     const user = userList.rows[0];
 
     if (user.length === 0) {
-        throw new Error("Credenciales Invalidas");
+        throw new Error("Credenciales Invalidas", 400);
 
     }
 
